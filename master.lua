@@ -75,11 +75,11 @@ local AUDIO_CHUNK_SAMPLES = SAMPLES_PER_FRAME * AUDIO_CHUNK_FRAMES
 local function findPeripheral(kind)
     local name = peripheral.find(kind)
     if not name then error("No " .. kind .. " attached") end
-    return peripheral.wrap(name), name
+    return name
 end
 
-local speaker, speakerName = findPeripheral("speaker")
-local modem, modemName = findPeripheral("modem")
+local speaker = findPeripheral("speaker")
+local modem = findPeripheral("modem")
 
 modem.open(REPLY_CHANNEL)
 
@@ -90,8 +90,6 @@ print("Audio:  " .. cfg.audio)
 print("Video:  " .. cfg.video)
 print("FPS:    " .. FPS)
 print("Chan:   " .. BROADCAST_CHANNEL)
-print("Speaker:" .. speakerName)
-print("Modem:  " .. modemName)
 
 -- ==================== Resource Loading ====================
 
