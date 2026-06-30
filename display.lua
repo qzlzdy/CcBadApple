@@ -89,7 +89,6 @@ end
 
 local monitor = peripheral.find("monitor")
 if not monitor then error("No monitor attached") end
-monitor = peripheral.wrap(monitor)
 monitor.setTextScale(0.5)
 local mw, mh = monitor.getSize()
 monitor.clear()
@@ -97,7 +96,6 @@ monitor.setCursorBlink(false)
 
 local modem = peripheral.find("modem")
 if not modem then error("No modem attached") end
-modem = peripheral.wrap(modem)
 modem.open(BROADCAST_CHANNEL)
 
 print("Display #" .. col .. "," .. row .. " ready")
@@ -118,7 +116,7 @@ local function readPixel(frameData, gx, gy)
     local byteIndex = math.floor(bitIndex / 8) + 1
     local bitOffset = 7 - (bitIndex % 8)
     local byteVal = frameData:byte(byteIndex) or 0
-    return (byteVal >> bitOffset) & 1
+    return bit32.band(bit32.rshift(byteVal, bitOffset), 1)
 end
 
 local function renderFrame(frameData)
