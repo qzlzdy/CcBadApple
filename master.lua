@@ -3,25 +3,22 @@
 -- Master: speaker for audio, modem for broadcasting video frames
 -- Sync: audio-driven (48kHz PCM), each video frame = 3200 audio samples
 --
+-- Resource files should be placed in a disk drive or computer storage.
 -- Config file: /badapple_master.cfg (key=value, one per line)
---   domain=https://yangvillage.top
---   audio=BadApple.pcm
---   video=BadApple.frames
+--   audio=/disk/BadApple.pcm
+--   video=/disk/BadApple.frames
 --   fps=15
 --   channel=12345
---   cache=/badapple_cache
 
 -- ==================== Configuration ====================
 
 local CONFIG_FILE = "/badapple_master.cfg"
 
 local defaults = {
-    domain = "https://yangvillage.top",
-    audio = "BadApple.pcm",
-    video = "BadApple.frames",
+    audio = "/disk/BadApple.pcm",
+    video = "/disk/BadApple.frames",
     fps = 15,
     channel = 12345,
-    cache = "/badapple_cache",
 }
 
 local function loadConfig()
@@ -40,7 +37,6 @@ local function loadConfig()
             end
         end
     else
-        -- Create default config file
         local f = fs.open(CONFIG_FILE, "w")
         f.write("# BadApple Master Config\n")
         for k, v in pairs(defaults) do
@@ -58,9 +54,6 @@ local FPS = cfg.fps
 local SAMPLE_RATE = 48000
 local SAMPLES_PER_FRAME = SAMPLE_RATE / FPS
 local FRAME_SIZE = 9600  -- 320*240 / 8 bits
-
-local AUDIO_URL = cfg.domain .. "/" .. cfg.audio
-local VIDEO_URL = cfg.domain .. "/" .. cfg.video
 
 local BROADCAST_CHANNEL = cfg.channel
 local REPLY_CHANNEL = cfg.channel + 1
@@ -85,7 +78,6 @@ modem.open(REPLY_CHANNEL)
 
 print("=== BadApple Master Controller ===")
 print("Config: " .. CONFIG_FILE)
-print("Domain: " .. cfg.domain)
 print("Audio:  " .. cfg.audio)
 print("Video:  " .. cfg.video)
 print("FPS:    " .. FPS)
@@ -93,53 +85,19 @@ print("Chan:   " .. BROADCAST_CHANNEL)
 
 -- ==================== Resource Loading ====================
 
-local CACHE_DIR = cfg.cache
-
-local function ensureCacheDir()
-    if not fs.exists(CACHE_DIR) then
-        fs.makeDir(CACHE_DIR)
+local function loadBinary(path, label)
+    if not fs.exists(path) then
+        error(label .. " not found: " .. path)
     end
-end
-
-local function loadBinary(filename, url, label)
-    local cachePath = fs.combine(CACHE_DIR, filename)
-
-    -- Check local cache first
-    if fs.exists(cachePath) then
-        local f = fs.open(cachePath, "rb")
-        local data = f.readAll()
-        f.close()
-        local size = #data
-        print(label .. " (cached): " .. string.format("%.2f", size / 1024 / 1024) .. " MB")
-        return data
-    end
-
-    -- Download from remote
-    print("Downloading " .. label .. " ...")
-    print("  " .. url)
-    local req = http.get(url, nil, true)
-    if not req then
-        error("Failed to download " .. label)
-    end
-    local code, msg = req.getResponseCode()
-    print("  HTTP " .. code .. " " .. msg)
-    local data = req.readAll()
-    req.close()
-
-    -- Save to cache
-    ensureCacheDir()
-    local f = fs.open(cachePath, "wb")
-    f.write(data)
+    local f = fs.open(path, "rb")
+    local data = f.readAll()
     f.close()
-
-    local size = #data
-    print("  " .. label .. ": " .. string.format("%.2f", size / 1024 / 1024) .. " MB")
-    print("  cached -> " .. cachePath)
+    print(label .. ": " .. string.format("%.2f", #data / 1024 / 1024) .. " MB")
     return data
 end
 
-local audioData = loadBinary(cfg.audio, AUDIO_URL, "audio")
-local videoData = loadBinary(cfg.video, VIDEO_URL, "video")
+local audioData = loadBinary(cfg.audio, "audio")
+local videoData = loadBinary(cfg.video, "video")
 
 local totalFrames = math.floor(#videoData / FRAME_SIZE)
 local totalAudioFrames = math.floor(#audioData / SAMPLES_PER_FRAME)
@@ -149,12 +107,13 @@ print("Duration: " .. string.format("%.1f", playableFrames / FPS) .. "s")
 
 -- ==================== Audio Helper ====================
 
--- Convert raw bytes (unsigned 0-255) to signed amplitudes (-128..127)
+-- Convert signed bytes (two's complement) to Lua numbers (-128..127)
 local function bytesToAmplitudes(data, start, len)
     local t = {}
     local finish = math.min(start + len - 1, #data)
     for i = start, finish do
-        t[#t + 1] = data:byte(i) - 128
+        local b = data:byte(i)
+        t[#t + 1] = b > 127 and (b - 256) or b
     end
     return t
 end

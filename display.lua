@@ -89,7 +89,6 @@ end
 
 local monitor = peripheral.find("monitor")
 if not monitor then error("No monitor attached") end
-monitor.setTextScale(0.5)
 local mw, mh = monitor.getSize()
 monitor.clear()
 monitor.setCursorBlink(false)
