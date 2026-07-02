@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Convert video to packed binary frames for BadApple CC:Tweaked video wall.
-Output: single binary file, each frame = 9600 bytes (320×240 bits, MSB first).
+Output: single binary file, each frame = 6400 bytes (320×160 bits, MSB first).
 """
 
 import argparse
@@ -41,7 +41,7 @@ def video_to_frames(video_path: str, fps: int, width: int, height: int,
 
         # Pack each frame as bits
         all_data = bytearray()
-        bytes_per_frame = width * height // 8  # 9600
+        bytes_per_frame = width * height // 8
 
         for i, fpath in enumerate(frame_files):
             img = Image.open(fpath)
@@ -71,7 +71,7 @@ def main():
                         help="Output binary file (default: BadApple.frames)")
     parser.add_argument("--fps", type=int, default=15, help="Target FPS (default: 15)")
     parser.add_argument("--width", type=int, default=320, help="Frame width (default: 320)")
-    parser.add_argument("--height", type=int, default=240, help="Frame height (default: 240)")
+    parser.add_argument("--height", type=int, default=160, help="Frame height (default: 160)")
     parser.add_argument("--threshold", type=int, default=128,
                         help="Binarization threshold 0-255 (default: 128)")
     args = parser.parse_args()

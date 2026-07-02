@@ -41,16 +41,16 @@ local cfg = loadConfig()
 local BROADCAST_CHANNEL = cfg.channel
 
 -- Grid configuration
--- Display: 4×6 monitors, each 82×40 chars = 328×240 total
--- Image:   320×240, centered horizontally with 4px black padding on each side
+-- Display: 4×4 monitors, each 82×40 chars = 328×160 total
+-- Image:   320×160, centered horizontally with 4px black padding on each side
 local GRID_COLS = 4
-local GRID_ROWS = 6
+local GRID_ROWS = 4
 local TILE_W = 82               -- monitor width in chars
 local TILE_H = 40               -- monitor height in chars
 local DISP_W = GRID_COLS * TILE_W  -- 328
-local DISP_H = GRID_ROWS * TILE_H  -- 240
+local DISP_H = GRID_ROWS * TILE_H  -- 160
 local IMAGE_W = 320
-local IMAGE_H = 240
+local IMAGE_H = 160
 local PAD_LEFT = math.floor((DISP_W - IMAGE_W) / 2)  -- 4
 local PAD_TOP  = math.floor((DISP_H - IMAGE_H) / 2)  -- 0
 

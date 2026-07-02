@@ -1,5 +1,5 @@
 -- Master Controller for BadApple Video Wall
--- Architecture: 1 master + 24 display computers, connected via wired modem
+-- Architecture: 1 master + 16 display computers, connected via wired modem
 -- Master: speaker for audio, modem for broadcasting video frames
 -- Sync: audio-driven (48kHz PCM), each video frame = 3200 audio samples
 --
@@ -53,7 +53,7 @@ local cfg = loadConfig()
 local FPS = cfg.fps
 local SAMPLE_RATE = 48000
 local SAMPLES_PER_FRAME = SAMPLE_RATE / FPS
-local FRAME_SIZE = 9600  -- 320*240 / 8 bits
+local FRAME_SIZE = 6400  -- 320*160 / 8 bits
 
 local BROADCAST_CHANNEL = cfg.channel
 local REPLY_CHANNEL = cfg.channel + 1
