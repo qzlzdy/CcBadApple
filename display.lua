@@ -1,19 +1,36 @@
--- Display Computer for BadApple Video Wall
+
+--  CcBadApple - Display Array Cluster Driver in CC:Tweaked
+--  Copyright (C) 2026  Qzlzdy
+--
+--  This program is free software: you can redistribute it and/or modify
+--  it under the terms of the GNU Affero General Public License as published
+--  by the Free Software Foundation, either version 3 of the License, or
+--  (at your option) any later version.
+--
+--  This program is distributed in the hope that it will be useful,
+--  but WITHOUT ANY WARRANTY; without even the implied warranty of
+--  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+--  GNU Affero General Public License for more details.
+--
+--  You should have received a copy of the GNU Affero General Public License
+--  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+-- Display Computer for Video Wall
 -- Receives full frames from master, extracts and renders its tile
 --
--- Config file: /badapple_display.cfg (key=value, one per line)
+-- Config file: /display.cfg (key=value, one per line)
 --   col=0
 --   row=0
---   channel=12345
+--   channel=10086
 
 -- ==================== Configuration ====================
 
-local CONFIG_FILE = "/badapple_display.cfg"
+local CONFIG_FILE = "/display.cfg"
 
 local defaults = {
     col = -1,
     row = -1,
-    channel = 12345,
+    channel = 10086,
 }
 
 local function loadConfig()
@@ -61,7 +78,7 @@ local col, row = cfg.col, cfg.row
 if col < 0 or row < 0 then
     term.clear()
     term.setCursorPos(1, 1)
-    print("BadApple Display Setup")
+    print("Display Setup")
     print("=====================")
     print("")
     write("Column (0-" .. (GRID_COLS - 1) .. "): ")
@@ -72,7 +89,7 @@ if col < 0 or row < 0 then
         cfg.col = col
         cfg.row = row
         local f = fs.open(CONFIG_FILE, "w")
-        f.write("# BadApple Display Config\n")
+        f.write("# Display Config\n")
         for k, v in pairs(cfg) do
             f.write(k .. "=" .. tostring(v) .. "\n")
         end

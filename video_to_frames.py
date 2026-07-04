@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+#  CcBadApple - Display Array Cluster Driver in CC:Tweaked
+#  Copyright (C) 2026  Qzlzdy
+#
+#  This program is free software: you can redistribute it and/or modify
+#  it under the terms of the GNU Affero General Public License as published
+#  by the Free Software Foundation, either version 3 of the License, or
+#  (at your option) any later version.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU Affero General Public License for more details.
+#
+#  You should have received a copy of the GNU Affero General Public License
+#  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 Convert video to packed binary frames for BadApple CC:Tweaked video wall.
 Output: single binary file, each frame = 6400 bytes (320×160 bits, MSB first).
@@ -64,12 +79,12 @@ def video_to_frames(video_path: str, fps: int, width: int, height: int,
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Convert video to packed binary frames for BadApple video wall."
+        description="Convert video to packed binary frames for video wall."
     )
     parser.add_argument("input", help="Input video file")
-    parser.add_argument("-o", "--output", default="BadApple.frames",
-                        help="Output binary file (default: BadApple.frames)")
-    parser.add_argument("--fps", type=int, default=15, help="Target FPS (default: 15)")
+    parser.add_argument("-o", "--output", default="output.frames",
+                        help="Output binary file (default: output.frames)")
+    parser.add_argument("--fps", type=int, default=10, help="Target FPS (default: 10)")
     parser.add_argument("--width", type=int, default=320, help="Frame width (default: 320)")
     parser.add_argument("--height", type=int, default=160, help="Frame height (default: 160)")
     parser.add_argument("--threshold", type=int, default=128,

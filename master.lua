@@ -1,24 +1,39 @@
--- Master Controller for BadApple Video Wall
+--  CcBadApple - Display Array Cluster Driver in CC:Tweaked
+--  Copyright (C) 2026  Qzlzdy
+--
+--  This program is free software: you can redistribute it and/or modify
+--  it under the terms of the GNU Affero General Public License as published
+--  by the Free Software Foundation, either version 3 of the License, or
+--  (at your option) any later version.
+--
+--  This program is distributed in the hope that it will be useful,
+--  but WITHOUT ANY WARRANTY; without even the implied warranty of
+--  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+--  GNU Affero General Public License for more details.
+--
+--  You should have received a copy of the GNU Affero General Public License
+--  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 -- Architecture: 1 master + 16 display computers, connected via wired modem
 -- Master: speaker for audio, modem for broadcasting video frames
 -- Sync: audio-driven (48kHz PCM), each video frame = 3200 audio samples
 --
--- Resource files should be placed in a disk drive or computer storage.
--- Config file: /badapple_master.cfg (key=value, one per line)
---   audio=/disk/BadApple.pcm
---   video=/disk/BadApple.frames
---   fps=15
---   channel=12345
+-- Resource files should be placed in computer storage.
+-- Config file: /master.cfg (key=value, one per line)
+--   audio=/BadApple.pcm
+--   video=/BadApple.frames
+--   fps=10
+--   channel=10086
 
 -- ==================== Configuration ====================
 
-local CONFIG_FILE = "/badapple_master.cfg"
+local CONFIG_FILE = "/master.cfg"
 
 local defaults = {
-    audio = "/disk/BadApple.pcm",
-    video = "/disk/BadApple.frames",
-    fps = 15,
-    channel = 12345,
+    audio = "/BadApple.pcm",
+    video = "/BadApple.frames",
+    fps = 10,
+    channel = 10086,
 }
 
 local function loadConfig()
@@ -38,7 +53,7 @@ local function loadConfig()
         end
     else
         local f = fs.open(CONFIG_FILE, "w")
-        f.write("# BadApple Master Config\n")
+        f.write("# Master Config\n")
         for k, v in pairs(defaults) do
             f.write(k .. "=" .. tostring(v) .. "\n")
         end
@@ -76,7 +91,7 @@ local modem = findPeripheral("modem")
 
 modem.open(REPLY_CHANNEL)
 
-print("=== BadApple Master Controller ===")
+print("=== Master Controller ===")
 print("Config: " .. CONFIG_FILE)
 print("Audio:  " .. cfg.audio)
 print("Video:  " .. cfg.video)
